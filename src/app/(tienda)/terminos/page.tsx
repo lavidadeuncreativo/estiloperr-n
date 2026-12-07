@@ -19,7 +19,7 @@ export default function TerminosPage() {
       <p>Cuidamos que los colores de las fotos se parezcan lo más posible a la prenda real, pero pueden variar un poco según tu pantalla.</p>
       <h2>Contacto</h2>
       <p>
-        Para cualquier aclaración escríbenos a <a href="mailto:hola@estiloperron.mx">hola@estiloperron.mx</a>.
+        Para cualquier aclaración escríbenos a <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a>.
       </p>
     </TextPage>
   );

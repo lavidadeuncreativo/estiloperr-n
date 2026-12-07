@@ -8,7 +8,7 @@ export default function AvisoPage() {
     <TextPage title="Aviso de privacidad" updated="diciembre de 2026">
       <p>
         Estilo Perrón (“nosotros”) es responsable del uso y protección de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Para cualquier tema de privacidad escríbenos a{" "}
-        <a href="mailto:hola@estiloperron.mx">hola@estiloperron.mx</a>.
+        <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a>.
       </p>
 
       <h2>Qué datos pedimos</h2>
@@ -35,7 +35,7 @@ export default function AvisoPage() {
       <h2>Tus derechos</h2>
       <p>
         Puedes pedir acceso, corrección, cancelación u oposición al uso de tus datos (derechos ARCO), o retirar tu consentimiento, escribiendo a{" "}
-        <a href="mailto:hola@estiloperron.mx">hola@estiloperron.mx</a> con tu nombre y el detalle de lo que pides. Te contestamos en un máximo de 20 días hábiles.
+        <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a> con tu nombre y el detalle de lo que pides. Te contestamos en un máximo de 20 días hábiles.
       </p>
 
       <h2>Cookies</h2>

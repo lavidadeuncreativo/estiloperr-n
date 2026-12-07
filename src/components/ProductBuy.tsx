@@ -182,7 +182,7 @@ export function ProductBuy({ product, whatsapp }: { product: Product; whatsapp: 
             {added ? "¡Listo! Ya está en tu carrito" : !size ? "Elige una talla" : variant?.stock === 0 ? "Agotado en esta talla" : `Agregar al carrito · ${money(price)}`}
           </button>
           <a
-            href={waLink(whatsapp, waProductMessage(product.name, { color, size: size ?? undefined, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://estiloperr-n.vercel.app"}/producto/${product.slug}` }))}
+            href={waLink(whatsapp, waProductMessage(product.name, { color, size: size ?? undefined, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.estiloperron.com"}/producto/${product.slug}` }))}
             target="_blank"
             rel="noopener"
             className="btn btn-linea mt-2 w-full"

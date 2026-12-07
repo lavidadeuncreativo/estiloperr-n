@@ -35,7 +35,7 @@ async function guard(fn: () => Promise<Result | void>): Promise<Result> {
 const loginInput = z.object({ email: z.string().trim().email().max(200), password: z.string().min(1).max(200) });
 
 export async function signIn(_: unknown, form: FormData): Promise<{ error: string } | undefined> {
-  const parsed = loginInput.safeParse({ email: form.get("email") ?? "demo@estiloperron.mx", password: form.get("password") });
+  const parsed = loginInput.safeParse({ email: form.get("email") ?? "demo@estiloperron.com", password: form.get("password") });
   if (!parsed.success) return { error: "Escribe tu correo y tu contraseña." };
 
   if (demoAuthEnabled()) {
