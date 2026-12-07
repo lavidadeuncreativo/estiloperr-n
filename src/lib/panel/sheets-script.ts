@@ -1,13 +1,18 @@
-/**
+import "server-only";
+
+/** Código de Apps Script que la dueña pega en su Google Sheet. Lleva la dirección de la tienda y su llave. */
+const TEMPLATE = `/**
  * Estilo Perrón ↔ Google Sheets
- * Pega este código en Extensiones → Apps Script de tu Sheet y corre "configurar".
+ * Pega este código en Extensiones → Apps Script de tu Sheet, guarda y ejecuta "configurar".
+ * Este código trae tu llave de conexión: no lo compartas fuera de tu Sheet.
  *
  * - La pestaña "Inventario" se llena con la tienda cada 5 minutos.
  *   Si cambias Precio, Stock o "Se ve en tienda", el cambio se manda a la tienda al momento.
  * - La pestaña "Pedidos" es solo para consultar.
  */
 
-var URL_TIENDA = 'https://www.estiloperron.com/api/sheets';
+var URL_TIENDA = '__URL__';
+var TOKEN = '__TOKEN__';
 var INV = 'Inventario';
 var PED = 'Pedidos';
 var HEAD_INV = ['Producto', 'Color', 'Talla', 'SKU', 'Precio', 'Stock', 'Se ve en tienda', 'id'];
@@ -23,36 +28,23 @@ function onOpen() {
 }
 
 function configurar() {
-  var ui = SpreadsheetApp.getUi();
-  var r = ui.prompt('Conectar con la tienda', 'Pega la llave SHEETS_TOKEN (la misma que pusiste en Vercel):', ui.ButtonSet.OK_CANCEL);
-  if (r.getSelectedButton() !== ui.Button.OK) return;
-  var token = r.getResponseText().trim();
-  if (token.length < 32) {
-    ui.alert('Esa llave es muy corta. Debe tener al menos 32 caracteres.');
-    return;
-  }
-  PropertiesService.getScriptProperties().setProperty('TOKEN', token);
-
   var ss = SpreadsheetApp.getActive();
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('alEditar').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('traerDeLaTienda').timeBased().everyMinutes(5).create();
-
   traerDeLaTienda();
-  ui.alert('Listo. El Sheet se actualiza cada 5 minutos y tus cambios de precio, stock y visibilidad se mandan a la tienda.');
+  ss.toast('Listo. Tu Sheet se actualiza cada 5 minutos y tus cambios se mandan a la tienda.', 'Estilo Perrón', 10);
 }
 
 function llamar_(metodo, cuerpo) {
-  var token = PropertiesService.getScriptProperties().getProperty('TOKEN');
-  if (!token) throw new Error('Falta configurar la conexión (menú Estilo Perrón → Configurar conexión).');
-  var opt = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token } };
+  var opt = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + TOKEN } };
   if (cuerpo) {
     opt.contentType = 'application/json';
     opt.payload = JSON.stringify(cuerpo);
   }
   var res = UrlFetchApp.fetch(URL_TIENDA, opt);
   var code = res.getResponseCode();
-  if (code === 404) throw new Error('La tienda no reconoció la llave. Revisa SHEETS_TOKEN.');
+  if (code === 404) throw new Error('La tienda no reconoció la llave. Genera una nueva en tu panel → Google Sheets y vuelve a pegar el código.');
   if (code >= 300) throw new Error('La tienda respondió con error ' + code + ': ' + res.getContentText().slice(0, 200));
   return JSON.parse(res.getContentText());
 }
@@ -142,4 +134,9 @@ function alEditar(e) {
   } catch (err) {
     e.range.setNote('No se guardó en la tienda: ' + err.message);
   }
+}
+`;
+
+export function buildSheetsScript(apiUrl: string, token: string) {
+  return TEMPLATE.replace("__URL__", apiUrl).replace("__TOKEN__", token);
 }

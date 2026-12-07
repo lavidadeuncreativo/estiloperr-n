@@ -1,31 +1,22 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { hasSupabase, supabaseAdmin } from "@/lib/supabase/admin";
+import { sheetsAuthorized } from "@/lib/panel/sheets";
 
 /**
  * Conexión con Google Sheets (en los dos sentidos).
  * GET  → inventario y pedidos para llenar el Sheet.
  * POST → cambios hechos en el Sheet: precio, stock y si el producto se ve en la tienda.
- * Solo responde con la llave SHEETS_TOKEN; sin ella, 404.
+ * Solo responde con la llave que la dueña genera en su panel; sin ella, 404.
  */
-
-function authorized(req: Request) {
-  const token = process.env.SHEETS_TOKEN ?? "";
-  if (token.length < 32) return false;
-  const given = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const a = createHash("sha256").update(given).digest();
-  const b = createHash("sha256").update(token).digest();
-  return timingSafeEqual(a, b);
-}
 
 const deny = () => NextResponse.json({ error: "No encontrado" }, { status: 404 });
 
 const VIS: Record<string, string> = { active: "Sí", paused: "No", draft: "Borrador" };
 
 export async function GET(req: Request) {
-  if (!hasSupabase() || !authorized(req)) return deny();
+  if (!hasSupabase() || !(await sheetsAuthorized(req))) return deny();
   const db = supabaseAdmin();
 
   const [{ data: variants, error: e1 }, { data: orders, error: e2 }] = await Promise.all([
@@ -92,7 +83,7 @@ const change = z.object({
 const body = z.object({ changes: z.array(change).min(1).max(500) });
 
 export async function POST(req: Request) {
-  if (!hasSupabase() || !authorized(req)) return deny();
+  if (!hasSupabase() || !(await sheetsAuthorized(req))) return deny();
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Datos no válidos" }, { status: 400 });
 
