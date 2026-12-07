@@ -1,46 +1,43 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+const bricolage = localFont({
+  src: "../fonts/bricolage.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
   display: "swap",
 });
-
-// Using Outfit as NOHEMI stand-in — swap with real NOHEMI files when available
-const nohemi = localFont({
-  src: [
-    { path: "../../public/fonts/Outfit-Variable.ttf", style: "normal" },
-  ],
-  variable: "--font-nohemi",
+const instrument = localFont({
+  src: "../fonts/instrument.woff2",
+  variable: "--font-instrument",
+  weight: "400 700",
   display: "swap",
-  fallback: ["Outfit", "sans-serif"],
 });
 
 export const metadata: Metadata = {
-  title: "Estilo Perrón — Ropa Premium para Perrhijos",
-  description: "La marca mexicana de ropa premium para perros. Hoodies, chamarras, playeras y accesorios con estilo, calidad y actitud perrona. Envío a todo México.",
-  keywords: ["ropa para perros", "ropa premium perros", "hoodie perro", "Estilo Perrón", "moda canina México"],
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Estilo Perrón · Ropa para perros con actitud",
+    template: "%s · Estilo Perrón",
+  },
+  description: "Ropa mexicana para perros con actitud. Hoodies, chamarras y playeras con tallas pensadas por raza. Envío a todo México.",
   openGraph: {
-    title: "Estilo Perrón — Ropa Premium para Perrhijos",
-    description: "La marca mexicana de ropa premium para perros con actitud.",
     locale: "es_MX",
     type: "website",
+    siteName: "Estilo Perrón",
+    images: ["/img/tnf-foto-8.webp"],
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#e4007c",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-MX" className={`${inter.variable} ${nohemi.variable}`}>
-      <body className="min-h-screen">
-        {children}
-      </body>
+    <html lang="es-MX" className={`${bricolage.variable} ${instrument.variable}`}>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }
