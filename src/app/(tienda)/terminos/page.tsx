@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TextPage } from "@/components/TextPage";
+import { getSettings } from "@/lib/settings";
+import { waGeneralMessage, waLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Términos de compra" };
 
-export default function TerminosPage() {
+export default async function TerminosPage() {
+  const wa = waLink((await getSettings()).whatsapp, waGeneralMessage());
   return (
     <TextPage title="Términos de compra" updated="diciembre de 2026">
       <h2>Precios y pagos</h2>
@@ -19,7 +22,11 @@ export default function TerminosPage() {
       <p>Cuidamos que los colores de las fotos se parezcan lo más posible a la prenda real, pero pueden variar un poco según tu pantalla.</p>
       <h2>Contacto</h2>
       <p>
-        Para cualquier aclaración escríbenos a <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a>.
+        Para cualquier aclaración escríbenos por{" "}
+        <a href={wa} target="_blank" rel="noopener">
+          WhatsApp
+        </a>
+        .
       </p>
     </TextPage>
   );

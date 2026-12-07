@@ -10,7 +10,7 @@ create table public.staff_invites (
 );
 insert into public.staff_invites (email, full_name, role, created_at)
 select email, full_name, role, created_at from private.staff_invites;
-drop table private.staff_invites;
+-- La tabla vieja private.staff_invites se queda sin usar (no se borra nada).
 
 create or replace function private.is_owner()
 returns boolean

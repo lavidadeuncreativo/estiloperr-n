@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { TextPage } from "@/components/TextPage";
+import { getSettings } from "@/lib/settings";
+import { waGeneralMessage, waLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Aviso de privacidad" };
 
-export default function AvisoPage() {
+export default async function AvisoPage() {
+  const wa = waLink((await getSettings()).whatsapp, waGeneralMessage());
   return (
     <TextPage title="Aviso de privacidad" updated="diciembre de 2026">
       <p>
-        Estilo Perrón (“nosotros”) es responsable del uso y protección de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Para cualquier tema de privacidad escríbenos a{" "}
-        <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a>.
+        Estilo Perrón (“nosotros”) es responsable del uso y protección de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Para cualquier tema de privacidad escríbenos por{" "}
+        <a href={wa} target="_blank" rel="noopener">WhatsApp</a>.
       </p>
 
       <h2>Qué datos pedimos</h2>
@@ -34,8 +37,8 @@ export default function AvisoPage() {
 
       <h2>Tus derechos</h2>
       <p>
-        Puedes pedir acceso, corrección, cancelación u oposición al uso de tus datos (derechos ARCO), o retirar tu consentimiento, escribiendo a{" "}
-        <a href="mailto:hola@estiloperron.com">hola@estiloperron.com</a> con tu nombre y el detalle de lo que pides. Te contestamos en un máximo de 20 días hábiles.
+        Puedes pedir acceso, corrección, cancelación u oposición al uso de tus datos (derechos ARCO), o retirar tu consentimiento, escribiéndonos por{" "}
+        <a href={wa} target="_blank" rel="noopener">WhatsApp</a> con tu nombre y el detalle de lo que pides. Te contestamos en un máximo de 20 días hábiles.
       </p>
 
       <h2>Cookies</h2>

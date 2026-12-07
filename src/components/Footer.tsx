@@ -26,7 +26,6 @@ export async function Footer() {
           <p className="mb-2 text-sm text-hueso/55">Platica con nosotros</p>
           <a href={waLink(settings.whatsapp, waGeneralMessage())} target="_blank" className="hover:text-rosa-soft" rel="noopener">WhatsApp</a>
           <a href="https://instagram.com/estiloperron" className="hover:text-rosa-soft" rel="noopener">Instagram</a>
-          <a href="mailto:hola@estiloperron.com" className="hover:text-rosa-soft">hola@estiloperron.com</a>
         </div>
         <nav aria-label="Ayuda" className="grid content-start gap-2">
           <p className="mb-2 text-sm text-hueso/55">Ayuda</p>
