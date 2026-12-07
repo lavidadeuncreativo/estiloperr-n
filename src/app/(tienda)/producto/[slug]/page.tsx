@@ -10,6 +10,9 @@ import { CATEGORY_LABELS } from "@/lib/types";
 
 export async function generateStaticParams() {
   const products = await getProducts();
+  // Con Cache Components hace falta al menos un resultado. Si la tienda aún no
+  // tiene productos, este marcador manda a la página de "no encontrado".
+  if (products.length === 0) return [{ slug: "sin-productos" }];
   return products.map((p) => ({ slug: p.slug }));
 }
 
