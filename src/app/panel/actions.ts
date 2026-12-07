@@ -9,6 +9,7 @@ import { productInput, settingsInput, shipInput } from "@/lib/panel/schema";
 import { hasSupabase } from "@/lib/supabase/admin";
 import { GUIDE, type GuideKey } from "@/lib/panel/guide";
 import { supabaseUser } from "@/lib/supabase/server";
+import * as team from "@/lib/panel/team";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -71,6 +72,78 @@ export async function changePasswordAction(_: unknown, form: FormData): Promise<
   if (!hasSupabase()) return { error: "En el modo de prueba la contraseña se cambia en .env.local." };
   const { error } = await (await supabaseUser()).auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.code === "same_password" ? "Esa ya es tu contraseña. Elige otra." : "No se pudo cambiar. Intenta de nuevo." };
+  return { ok: true };
+}
+
+// ---------- crear cuenta (solo correos invitados) ----------
+
+const signUpInput = z
+  .object({
+    email: z.string().trim().toLowerCase().email("Escribe un correo válido.").max(200),
+    password: z.string().min(10, "Usa al menos 10 caracteres.").max(200),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { message: "Las dos contraseñas no coinciden." });
+
+export async function signUpAction(_: unknown, form: FormData): Promise<{ error: string } | undefined> {
+  const parsed = signUpInput.safeParse({ email: form.get("email"), password: form.get("password"), confirm: form.get("confirm") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+  if (!hasSupabase()) return { error: "El panel todavía no está conectado a la base de datos." };
+  const { email, password } = parsed.data;
+  try {
+    const invite = await team.findInvite(email);
+    if (!invite) return { error: "Ese correo no tiene invitación. Pídele a la dueña de la tienda que te agregue en Equipo." };
+    if (invite.accepted_at) return { error: "Ese correo ya tiene cuenta. Entra con tu contraseña." };
+    await team.createInvitedUser(email, password);
+  } catch (e) {
+    const m = e instanceof Error ? e.message : "";
+    if (m === "exists") return { error: "Ese correo ya tiene cuenta. Entra con tu contraseña." };
+    if (m === "weak") return { error: "Esa contraseña es muy fácil. Usa una más larga o con números y símbolos." };
+    return { error: "No se pudo crear la cuenta. Intenta de nuevo en un momento." };
+  }
+  const db = await supabaseUser();
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) return { error: "Tu cuenta quedó lista. Entra con tu correo y contraseña." };
+  redirect("/panel");
+}
+
+// ---------- equipo ----------
+
+const inviteInput = z.object({
+  email: z.string().trim().toLowerCase().email("Escribe un correo válido.").max(200),
+  name: z.string().trim().max(80).optional().default(""),
+});
+
+export async function inviteAction(raw: unknown): Promise<Result> {
+  const parsed = inviteInput.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Revisa el correo." };
+  const staff = await getStaff();
+  if (!staff) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  if (staff.role !== "owner") return { ok: false, error: "Solo la dueña puede invitar personas." };
+  try {
+    await team.addInvite(parsed.data.email, parsed.data.name, staff.id);
+  } catch (e) {
+    const m = e instanceof Error ? e.message : "";
+    return { ok: false, error: m.startsWith("Ese correo") ? m : "No se pudo invitar. Intenta de nuevo." };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function removeInviteAction(email: string): Promise<Result> {
+  const parsed = z.string().trim().toLowerCase().email().safeParse(email);
+  if (!parsed.success) return { ok: false, error: "Correo no válido." };
+  const staff = await getStaff();
+  if (!staff) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  if (staff.role !== "owner") return { ok: false, error: "Solo la dueña puede quitar personas." };
+  if (parsed.data === staff.email.toLowerCase()) return { ok: false, error: "No te puedes quitar a ti misma." };
+  try {
+    await team.removeInvite(parsed.data);
+  } catch (e) {
+    const m = e instanceof Error ? e.message : "";
+    return { ok: false, error: m.startsWith("No se pudo quitar") ? m : "No se pudo quitar. Intenta de nuevo." };
+  }
+  refresh();
   return { ok: true };
 }
 

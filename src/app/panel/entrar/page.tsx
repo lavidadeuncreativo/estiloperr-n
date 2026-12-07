@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { demoAuthEnabled } from "@/lib/auth";
 import { hasSupabase } from "@/lib/supabase/admin";
 import { Wordmark } from "@/components/Wordmark";
@@ -16,6 +17,14 @@ export default function EntrarPage() {
         ) : (
           <p className="alerta mt-6">El panel todavía no está conectado a la base de datos. Revisa las variables de Supabase.</p>
         )}
+        {hasSupabase() ? (
+          <p className="mt-6 text-center text-sm">
+            ¿Te invitaron al equipo?{" "}
+            <Link href="/panel/registro" className="font-semibold underline underline-offset-4">
+              Crea tu cuenta
+            </Link>
+          </p>
+        ) : null}
       </div>
     </main>
   );

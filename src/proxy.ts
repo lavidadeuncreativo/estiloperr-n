@@ -9,7 +9,7 @@ import { createServerClient } from "@supabase/ssr";
 export async function proxy(req: NextRequest) {
   const res = NextResponse.next({ request: req });
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
-  const isLogin = req.nextUrl.pathname === "/panel/entrar";
+  const isLogin = req.nextUrl.pathname === "/panel/entrar" || req.nextUrl.pathname === "/panel/registro";
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

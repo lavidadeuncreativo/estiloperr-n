@@ -10,6 +10,7 @@ export const SECTIONS = [
   { href: "/panel/reportes", key: "reportes", label: "Reportes" },
   { href: "/panel/tienda", key: "tienda", label: "Mi tienda" },
   { href: "/panel/cobros", key: "cobros", label: "Cobros" },
+  { href: "/panel/equipo", key: "equipo", label: "Equipo" },
 ] as const;
 
 export function SideNav() {
