@@ -60,6 +60,20 @@ export async function signOut() {
   redirect("/panel/entrar");
 }
 
+const passwordInput = z
+  .object({ password: z.string().min(10, "Usa al menos 10 caracteres.").max(200), confirm: z.string() })
+  .refine((d) => d.password === d.confirm, { message: "Las dos contraseñas no coinciden." });
+
+export async function changePasswordAction(_: unknown, form: FormData): Promise<{ ok?: boolean; error?: string } | undefined> {
+  const parsed = passwordInput.safeParse({ password: form.get("password"), confirm: form.get("confirm") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisa la contraseña." };
+  if (!(await getStaff())) return { error: "Tu sesión terminó. Vuelve a entrar." };
+  if (!hasSupabase()) return { error: "En el modo de prueba la contraseña se cambia en .env.local." };
+  const { error } = await (await supabaseUser()).auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: error.code === "same_password" ? "Esa ya es tu contraseña. Elige otra." : "No se pudo cambiar. Intenta de nuevo." };
+  return { ok: true };
+}
+
 // ---------- productos ----------
 
 export async function saveProductAction(raw: unknown): Promise<Result> {

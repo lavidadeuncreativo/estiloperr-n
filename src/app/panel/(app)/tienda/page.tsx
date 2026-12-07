@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { listAllProducts, readSettingsFresh } from "@/lib/panel/repo";
 import { PanelLoading } from "@/components/panel/Loading";
 import { StoreSettingsForm } from "@/components/panel/StoreSettingsForm";
+import { PasswordForm } from "@/components/panel/PasswordForm";
 
 export const metadata = { title: "Mi tienda" };
 
@@ -27,6 +28,7 @@ async function Tienda() {
         </div>
       </div>
       <StoreSettingsForm initial={settings} photos={photos} />
+      <PasswordForm />
     </>
   );
 }
