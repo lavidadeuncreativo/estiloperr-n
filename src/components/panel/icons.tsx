@@ -5,6 +5,7 @@ const P: Record<string, string> = {
   reportes: "M4 20V10m6 10V4m6 16v-7m4 7H2",
   tienda: "M4 9h16l-1-5H5L4 9Zm0 0v11h16V9M9 20v-6h6v6",
   cobros: "M3 7h18v10H3V7Zm0 3h18M7 14h3",
+  sheets: "M5 3h10l4 4v14H5V3Zm10 0v4h4M8 11h8M8 15h8M8 19h8M12 11v8",
   equipo: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.9 3 2.8 3 5.5",
   ver: "M14 4h6v6m0-6-9 9M18 14v6H4V6h6",
   salir: "M15 4h4v16h-4M10 8l-4 4 4 4m-4-4h11",

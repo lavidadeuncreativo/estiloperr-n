@@ -10,6 +10,8 @@ import { hasSupabase } from "@/lib/supabase/admin";
 import { GUIDE, type GuideKey } from "@/lib/panel/guide";
 import { supabaseUser } from "@/lib/supabase/server";
 import * as team from "@/lib/panel/team";
+import { clearSheetsToken, createSheetsToken } from "@/lib/panel/sheets";
+import { buildSheetsScript } from "@/lib/panel/sheets-script";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -142,6 +144,37 @@ export async function removeInviteAction(email: string): Promise<Result> {
   } catch (e) {
     const m = e instanceof Error ? e.message : "";
     return { ok: false, error: m.startsWith("No se pudo quitar") ? m : "No se pudo quitar. Intenta de nuevo." };
+  }
+  refresh();
+  return { ok: true };
+}
+
+// ---------- Google Sheets ----------
+
+/** Crea la llave del Sheet y regresa el código listo para pegar. La llave solo se muestra esta vez. */
+export async function connectSheetsAction(): Promise<{ ok: true; script: string } | { ok: false; error: string }> {
+  const staff = await getStaff();
+  if (!staff) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  if (staff.role !== "owner") return { ok: false, error: "Solo la dueña puede conectar Google Sheets." };
+  if (!hasSupabase()) return { ok: false, error: "Google Sheets funciona cuando la tienda está conectada a Supabase." };
+  try {
+    const token = await createSheetsToken(staff.id);
+    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.estiloperron.com").replace(/\/$/, "");
+    refresh();
+    return { ok: true, script: buildSheetsScript(`${site}/api/sheets`, token) };
+  } catch {
+    return { ok: false, error: "No se pudo crear la conexión. Intenta de nuevo." };
+  }
+}
+
+export async function disconnectSheetsAction(): Promise<Result> {
+  const staff = await getStaff();
+  if (!staff) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  if (staff.role !== "owner") return { ok: false, error: "Solo la dueña puede desconectar Google Sheets." };
+  try {
+    await clearSheetsToken();
+  } catch {
+    return { ok: false, error: "No se pudo desconectar. Intenta de nuevo." };
   }
   refresh();
   return { ok: true };
