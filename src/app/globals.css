@@ -1,326 +1,293 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-/* ============================================
-   ESTILO PERRÓN — Global Design System
-   ============================================ */
+/*
+  Estilo Perrón · tokens
+  Salvia y arena salen de los fondos de las fotos; el rosa mexicano es la voz de la marca
+  y se usa solo para acciones y para la huella.
+*/
+@theme {
+  --color-hueso: #eeeee6;
+  --color-salvia: #a4af95;
+  --color-salvia-deep: #7f8c6f;
+  --color-arena: #dccab6;
+  --color-tinta: #1c2340;
+  --color-tinta-soft: #4a5170;
+  --color-rosa: #e4007c;
+  --color-rosa-deep: #b80064;
+  --color-rosa-soft: #fbd3e7;
+  --color-cempa: #ffb81c;
+  --color-cempa-deep: #e89a00;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-tag: 999px;
+  --ease-brinco: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @layer base {
-  :root {
-    --brand-sky-blue: 85 104 175;
-    --brand-aqua: 206 238 174;
-    --brand-lime: 205 214 41;
-    --brand-rose: 236 23 99;
-    --brand-blush: 248 201 221;
-    --brand-sunset: 243 120 38;
-    --neutral-offwhite: 247 244 239;
-    --neutral-stone: 232 225 216;
-    --neutral-near-black: 17 17 17;
-    --neutral-charcoal: 43 43 43;
-    --neutral-soft-gray: 140 140 140;
-    --neutral-surface-gray: 245 245 243;
-  }
-
   html {
-    scroll-behavior: smooth;
+    background: var(--color-hueso);
+    color: var(--color-tinta);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
   body {
-    @apply font-inter text-neutral-near-black bg-neutral-offwhite;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
-
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-nohemi;
-  }
-
   ::selection {
-    background: rgba(236, 23, 99, 0.15);
-    color: #111111;
+    background: var(--color-rosa);
+    color: white;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-rosa);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 80;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
 @layer components {
-  /* Pill Button Variants */
-  .btn-pill {
-    @apply inline-flex items-center justify-center gap-2 
-           rounded-pill font-nohemi font-semibold
-           transition-all duration-hover ease-brand
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: "wdth" 75;
+    letter-spacing: -0.035em;
+    line-height: 0.82;
   }
 
-  .btn-pill-lg {
-    @apply btn-pill px-8 py-4 text-body-lg;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-tag);
+    font-weight: 600;
+    transition:
+      transform 0.35s var(--ease-brinco),
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .btn-rosa {
+    background: var(--color-rosa);
+    color: white;
+  }
+  .btn-rosa:hover {
+    background: var(--color-rosa-deep);
+  }
+  .btn-tinta {
+    background: var(--color-tinta);
+    color: var(--color-hueso);
+  }
+  .btn-linea {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .btn-linea:hover {
+    background: var(--color-tinta);
+    color: var(--color-hueso);
+    box-shadow: inset 0 0 0 2px var(--color-tinta);
+  }
+  .btn[disabled] {
+    opacity: 0.45;
+    pointer-events: none;
   }
 
-  .btn-pill-md {
-    @apply btn-pill px-6 py-3 text-body;
+  /* Botones de talla y color: forma de placa de collar */
+  .tag-opt {
+    position: relative;
+    min-width: 3.25rem;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-tag);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-tinta) 25%, transparent);
+    font-weight: 600;
+    transition: box-shadow 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .tag-opt:hover {
+    box-shadow: inset 0 0 0 2px var(--color-tinta);
+  }
+  .tag-opt[data-agotado="true"] {
+    color: color-mix(in oklab, var(--color-tinta) 40%, transparent);
+    text-decoration: line-through;
   }
 
-  .btn-pill-sm {
-    @apply btn-pill px-4 py-2 text-small;
+  .field {
+    display: grid;
+    gap: 0.35rem;
   }
-
-  .btn-primary {
-    @apply bg-brand-rose text-white 
-           hover:bg-brand-rose/90 hover:scale-[1.02] hover:shadow-card
-           active:scale-[0.98]
-           focus-visible:ring-brand-rose;
+  .field label {
+    font-size: 0.9rem;
+    font-weight: 600;
   }
-
-  .btn-secondary {
-    @apply bg-neutral-near-black text-white 
-           hover:bg-neutral-charcoal hover:scale-[1.02] hover:shadow-card
-           active:scale-[0.98]
-           focus-visible:ring-neutral-near-black;
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 3rem;
+    padding: 0.6rem 1rem;
+    border-radius: 14px;
+    background: white;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-tinta) 18%, transparent);
+    transition: box-shadow 0.15s;
   }
-
-  .btn-outline {
-    @apply bg-transparent border-2 border-neutral-near-black text-neutral-near-black
-           hover:bg-neutral-near-black hover:text-white hover:scale-[1.02]
-           active:scale-[0.98]
-           focus-visible:ring-neutral-near-black;
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-tinta);
   }
-
-  .btn-ghost {
-    @apply bg-transparent text-neutral-near-black
-           hover:bg-neutral-near-black/5
-           active:scale-[0.98]
-           focus-visible:ring-neutral-near-black;
+  .field [aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-rosa);
   }
-
-  .btn-sunset {
-    @apply bg-brand-sunset text-white
-           hover:bg-brand-sunset/90 hover:scale-[1.02] hover:shadow-card
-           active:scale-[0.98]
-           focus-visible:ring-brand-sunset;
-  }
-
-  .btn-lime {
-    @apply bg-brand-lime text-neutral-near-black
-           hover:bg-brand-lime/90 hover:scale-[1.02] hover:shadow-card
-           active:scale-[0.98]
-           focus-visible:ring-brand-lime;
-  }
-
-  /* Section Containers */
-  .section-rounded {
-    @apply rounded-xl-brand overflow-hidden;
-  }
-
-  .section-container {
-    @apply max-w-container mx-auto px-5 md:px-8 lg:px-14;
-  }
-
-  /* Product Card */
-  .product-card {
-    @apply relative rounded-lg-brand overflow-hidden bg-white
-           transition-all duration-hover ease-brand
-           hover:shadow-card hover:-translate-y-1;
-  }
-
-  .product-card-image {
-    @apply aspect-square w-full object-cover 
-           transition-transform duration-300 ease-brand
-           group-hover:scale-105;
-  }
-
-  /* Badge */
-  .badge {
-    @apply inline-flex items-center rounded-pill px-3 py-1 
-           text-caption font-semibold font-nohemi uppercase tracking-wide;
-  }
-
-  .badge-new {
-    @apply badge bg-brand-lime text-neutral-near-black;
-  }
-
-  .badge-sale {
-    @apply badge bg-brand-rose text-white;
-  }
-
-  .badge-featured {
-    @apply badge bg-brand-sunset text-white;
-  }
-
-  /* Admin-specific */
-  .admin-card {
-    @apply bg-white rounded-lg-brand border border-neutral-stone/40 p-6
-           shadow-soft;
-  }
-
-  .admin-stat-card {
-    @apply admin-card flex flex-col gap-2;
-  }
-
-  .admin-table {
-    @apply w-full text-left;
-  }
-
-  .admin-table th {
-    @apply px-4 py-3 text-meta font-semibold text-neutral-soft-gray uppercase tracking-wider
-           border-b border-neutral-stone/30;
-  }
-
-  .admin-table td {
-    @apply px-4 py-3.5 text-small border-b border-neutral-stone/20;
-  }
-
-  .admin-table tr:hover td {
-    @apply bg-neutral-surface-gray/50;
-  }
-
-  /* Stock Semaphore */
-  .stock-ok {
-    @apply inline-flex items-center gap-1.5 text-emerald-600;
-  }
-
-  .stock-low {
-    @apply inline-flex items-center gap-1.5 text-amber-500;
-  }
-
-  .stock-out {
-    @apply inline-flex items-center gap-1.5 text-red-500;
-  }
-
-  /* Status Badges */
-  .status-pending {
-    @apply badge bg-amber-100 text-amber-800;
-  }
-
-  .status-paid {
-    @apply badge bg-emerald-100 text-emerald-800;
-  }
-
-  .status-preparation {
-    @apply badge bg-blue-100 text-blue-800;
-  }
-
-  .status-shipped {
-    @apply badge bg-purple-100 text-purple-800;
-  }
-
-  .status-delivered {
-    @apply badge bg-emerald-100 text-emerald-800;
-  }
-
-  .status-cancelled {
-    @apply badge bg-red-100 text-red-800;
-  }
-
-  /* Scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-neutral-stone rounded-full;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-neutral-soft-gray;
+  .field .error {
+    color: var(--color-rosa-deep);
+    font-size: 0.875rem;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* Fuera de @layer para ganarle a las utilidades de fondo (bg-*) de cada botón. */
+.tag-opt[aria-checked="true"],
+.tag-opt[aria-pressed="true"],
+.tag-opt[aria-current] {
+  background: var(--color-tinta);
+  color: var(--color-hueso);
+  box-shadow: none;
+}
 
-  .animate-section-reveal {
-    animation: sectionReveal 0.6s ease-out forwards;
+/* Sobre el hero el encabezado es transparente y el logo se esconde: el hero ya es el logo. */
+html[data-hero] .site-header[data-scrolled="false"] {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-hero] .site-header[data-scrolled="false"] .site-logo {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-hero] .site-header[data-scrolled="false"] nav a,
+html[data-hero] .site-header[data-scrolled="false"] .nav-mobile {
+  color: white;
+}
+
+/* Cinta con las promesas: el único movimiento continuo del sitio. */
+.ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker 38s linear infinite;
+}
+.ticker-wrap:hover .ticker {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Foto del hero recortada como placa de collar */
+.placa {
+  border-radius: 999px 999px 48px 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Popup de la tienda: entra con un rebote corto, una sola vez. */
+.store-popup[open] .popup-card {
+  animation: popup-in 0.55s var(--ease-brinco) both;
+}
+.store-popup[open]::backdrop {
+  animation: fade-in 0.3s ease both;
+}
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+@keyframes fade-in {
+  from {
     opacity: 0;
   }
+}
 
-  @keyframes sectionReveal {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Hide scrollbar on horizontal scroll containers */
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .bg-holographic {
-    background: linear-gradient(135deg, #ec1763 0%, #cd82c1 25%, #5568af 50%, #85dfd0 75%, #ec1763 100%);
-    background-size: 400% 400%;
-    animation: holographic 8s ease infinite;
-  }
-
-  .animate-ticker {
-    animation: ticker 40s linear infinite;
-  }
-
-  .animate-text-slide {
-    animation: textSlide 8s cubic-bezier(0.8, 0, 0.2, 1) infinite;
-  }
-
-  .animate-reveal-up {
-    animation: revealUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .animate-bounce-subtle {
-    animation: bounceSubtle 3s ease-in-out infinite;
-  }
-
-  @keyframes holographic {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  @keyframes ticker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(calc(-50%)); }
-  }
-
-  @keyframes textSlide {
-    0%, 20% { transform: translateY(0); opacity: 1; }
-    25%, 45% { transform: translateY(-20%); opacity: 0; }
-    46% { transform: translateY(20%); opacity: 0; }
-    50%, 70% { transform: translateY(0); opacity: 1; }
-    75%, 95% { transform: translateY(-20%); opacity: 0; }
-    96% { transform: translateY(20%); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-
-  @keyframes revealUp {
-    from { opacity: 0; transform: translateY(40px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes bounceSubtle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
+/* Texto largo */
+.prose-ep h2 {
+  margin: 3rem 0 1rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  scroll-margin-top: 6rem;
+}
+.prose-ep h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.prose-ep p,
+.prose-ep li {
+  line-height: 1.65;
+}
+.prose-ep p + p {
+  margin-top: 0.9rem;
+}
+.prose-ep ul {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.prose-ep li + li {
+  margin-top: 0.35rem;
+}
+.prose-ep a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-rosa);
+}
+.prose-ep details {
+  border-top: 1.5px solid color-mix(in oklab, var(--color-tinta) 14%, transparent);
+  padding: 1.1rem 0;
+}
+.prose-ep summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.15rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.prose-ep summary::after {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: transform 0.3s var(--ease-brinco);
+}
+.prose-ep details[open] summary::after {
+  transform: rotate(45deg);
+}
+.prose-ep details > p {
+  margin-top: 0.6rem;
 }
